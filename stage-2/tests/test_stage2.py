@@ -25,7 +25,7 @@ class Stage2Test(unittest.TestCase):
     def setUp(self):
         self.dir = tempfile.TemporaryDirectory()
         self.db = os.path.join(self.dir.name, "state.db")
-        self.server = serve(0, self.db)
+        self.server = serve(0, self.db, getattr(self, "planner", "smart"))
         self.port = self.server.server_address[1]
         self.thread = threading.Thread(target=self.server.serve_forever, daemon=True)
         self.thread.start()
@@ -522,6 +522,63 @@ class TransferTests(Stage2Test):
             self.assertEqual(self.api.call("POST", "/_test/import", body=bad)[0], 422)
 
 
+class BaselinePolicyTests(Stage2Test):
+    """The stage-2 starting policy: the walk goes on to the end of the list, so an
+    exposure closable at zero extra cost on an already-paid shared slot is taken even
+    after the last slot is paid (reviewer REJECT regression)."""
+
+    planner = "baseline"
+
+    def test_zero_cost_closures_taken_after_slots_full(self):
+        self.release("heron", "libz", "1.0")
+        self.release("heron", "libz", "2.0")
+        self.release("heron", "libz", "3.0")
+        self.advise("A1", "heron", "libz", "1.0", "2.0")
+        for deployment in ("d1", "d2", "d3"):
+            self.scan(deployment, [("heron", "libz", "1.0")])
+        status, body = self.plan(0, 1)
+        self.assertEqual(status, 201)
+        upgrades = body["plan"]["upgrades"]
+        # one shared slot, three deployments; the oldest closing version is chosen
+        self.assertEqual({u["deployment_id"] for u in upgrades}, {"d1", "d2", "d3"})
+        for upgrade in upgrades:
+            self.assertEqual((upgrade["ecosystem"], upgrade["package"],
+                              upgrade["version"]), ("heron", "libz", "2.0"))
+
+    def test_walk_continues_past_exposures_it_cannot_close(self):
+        self.release("heron", "libz", "1.0")
+        self.release("heron", "libz", "2.0")
+        self.advise("A1", "heron", "libz", "1.0", "2.0")
+        self.release("plain", "alpha", "1.0.0")
+        self.release("plain", "alpha", "2.0.0")
+        self.advise("A2", "plain", "alpha", "1.0.0", "2.0.0")
+        self.scan("d1", [("plain", "alpha", "1.0.0")])
+        self.scan("d2", [("heron", "libz", "1.0")])
+        self.scan("d3", [("heron", "libz", "1.0")])
+        status, body = self.plan(0, 1)
+        self.assertEqual(status, 201)
+        upgrades = body["plan"]["upgrades"]
+        # d2 (criticality 5) pays the only slot; d1's plain upgrade (criticality 3)
+        # cannot fit and is passed over; the walk still reaches d3, which joins the
+        # paid shared slot for free.
+        self.assertEqual([(u["deployment_id"], u["ecosystem"], u["package"],
+                           u["version"]) for u in upgrades],
+                         [("d2", "heron", "libz", "2.0"),
+                          ("d3", "heron", "libz", "2.0")])
+
+    def test_plain_upgrades_still_respect_slots(self):
+        self.release("plain", "alpha", "1.0.0")
+        self.release("plain", "alpha", "2.0.0")
+        self.advise("A1", "plain", "alpha", "1.0.0", "2.0.0")
+        for deployment in ("d1", "d2", "d3"):
+            self.scan(deployment, [("plain", "alpha", "1.0.0")])
+        status, body = self.plan(0, 1)
+        self.assertEqual(status, 201)
+        upgrades = body["plan"]["upgrades"]
+        self.assertEqual(len(upgrades), 1)
+        self.assertEqual(upgrades[0]["deployment_id"], "d2")  # highest criticality
+
+
 class DashboardTests(Stage2Test):
     def test_dashboard_is_self_contained_and_complete(self):
         import http.client
@@ -560,6 +617,22 @@ class DashboardTests(Stage2Test):
         # the page reads only the same-origin JSON API
         self.assertIn('"/summary"', html)
         self.assertIn('"/exposures?limit=50"', html)
+
+    def test_every_element_lookup_resolves(self):
+        """Regression: panel lookups once used data-testid selectors for elements that
+        only carried ids, so every lookup returned null and the fleet never rendered."""
+        import http.client
+        import re
+        conn = http.client.HTTPConnection("127.0.0.1", self.port, timeout=10)
+        conn.request("GET", "/dashboard")
+        html = conn.getresponse().read().decode("utf-8")
+        conn.close()
+        for name in re.findall(r'tid\("([^"]+)"\)', html):
+            self.assertIn(f'data-testid="{name}"', html,
+                          f"tid({name!r}) has no matching element")
+        for name in re.findall(r'getElementById\("([^"]+)"\)', html):
+            self.assertIn(f'id="{name}"', html,
+                          f"getElementById({name!r}) has no matching element")
 
 
 if __name__ == "__main__":

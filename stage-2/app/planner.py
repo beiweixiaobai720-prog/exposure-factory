@@ -150,7 +150,10 @@ def _upgrade(deployment_id: str, package: tuple, target: tuple, release_text: di
 
 def _baseline(deployments, by_package, releases, release_text, groups, day, slots):
     """The stage-2 starting policy: weight-ranked exposures, oldest closing version that
-    keeps the plan within `slots` slots, shared slots counted as in stage 2 Plans."""
+    keeps the plan within `slots` slots, shared slots counted as in stage 2 Plans. An
+    exposure no such version closes is passed over and the walk goes on to the end of
+    the list, so zero-extra-cost closures on an already-paid shared slot are still taken
+    after the last slot is paid."""
     ranked = []
     for (deployment_id, ecosystem, package), exposures in groups.items():
         running = deployments[deployment_id]["running"].get((ecosystem, package))
@@ -188,8 +191,6 @@ def _baseline(deployments, by_package, releases, release_text, groups, day, slot
             else:
                 shared.add((package, target))
             done.add((deployment_id, package))
-            break
-        if cost() >= slots:
             break
     return upgrades
 

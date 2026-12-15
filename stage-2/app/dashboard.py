@@ -152,10 +152,10 @@ function tid(name) {
 }
 var opened = false;
 var errorBox = tid("dashboard-error");
-var summaryPanel = tid("summary-panel");
-var exposuresPanel = tid("exposures-panel");
+var summaryPanel = document.getElementById("summary-panel");
+var exposuresPanel = document.getElementById("exposures-panel");
 var rowsBox = tid("exposures");
-var noRows = tid("no-rows");
+var noRows = document.getElementById("no-rows");
 var refreshBtn = tid("dashboard-refresh");
 
 function showFleet(visible) {

@@ -85,10 +85,11 @@ from the same target joins for free. Spare slots first satisfy rule 4 (no closab
 exposure passed over while slots remain), then go to safe pre-emptive upgrades. Frozen
 deployments and yanked releases are never planned.
 
-On five seeded `world_2` quarters it cuts the quarter loss by 67–80% versus the stage-2
-starting policy (`EXPOSURE_PLANNER=baseline`); on the largest spec-volume profile
-(300 deployments, 100 packages, 600 advisories, 180 days) by ~79%, with the slowest
-request under 0.3 s (limit 1 s).
+On five seeded `world_2` quarters it cuts the quarter loss by 51–70% versus the stage-2
+starting policy (`EXPOSURE_PLANNER=baseline`, whose weight-ranked walk goes on to the end
+of the list, taking zero-extra-cost closures on already-paid shared slots); on the largest
+spec-volume profile (300 deployments, 100 packages, 600 advisories, 180 days) by ~63–66%,
+with the slowest request under 0.4 s (limit 1 s).
 
 ## Tests and benchmark
 
@@ -100,4 +101,6 @@ python scripts/benchmark.py --world-dir <path-to-challenges/exposure/test> --see
 ```
 
 The benchmark needs `httpx` (the simulator's client); the service itself needs nothing
-outside the standard library.
+outside the standard library. `tests/test_dashboard_browser.py` additionally checks the
+dashboard's real visibility contract with Playwright + Chromium and is skipped when
+Playwright is not installed.

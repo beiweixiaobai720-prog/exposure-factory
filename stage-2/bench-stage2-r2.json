@@ -5,35 +5,35 @@
       "smart": {
         "loss": 17766531,
         "calls": 6061,
-        "slowest": 0.054,
-        "seconds": 17.0
+        "slowest": 0.076,
+        "seconds": 16.2
       },
       "baseline": {
-        "loss": 87967116,
-        "calls": 5035,
-        "slowest": 0.087,
-        "seconds": 16.3
+        "loss": 59667185,
+        "calls": 5365,
+        "slowest": 0.108,
+        "seconds": 17.1
       },
-      "improvement_pct": 79.8
+      "improvement_pct": 70.22
     },
     {
       "seed": 5,
       "smart": {
         "loss": 23985259,
         "calls": 6115,
-        "slowest": 0.083,
-        "seconds": 17.4
+        "slowest": 0.062,
+        "seconds": 17.3
       },
       "baseline": {
-        "loss": 80583413,
-        "calls": 5247,
-        "slowest": 0.073,
-        "seconds": 16.1
+        "loss": 59748301,
+        "calls": 5589,
+        "slowest": 0.368,
+        "seconds": 17.6
       },
-      "improvement_pct": 70.24
+      "improvement_pct": 59.86
     }
   ],
   "total_smart": 41751790,
-  "total_baseline": 168550529,
-  "total_improvement_pct": 75.23
+  "total_baseline": 119415486,
+  "total_improvement_pct": 65.04
 }
