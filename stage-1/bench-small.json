@@ -1,0 +1,87 @@
+{
+  "quarters": [
+    {
+      "seed": 1,
+      "smart": {
+        "loss": 41254022,
+        "calls": 5112,
+        "slowest": 0.61,
+        "seconds": 25.2
+      },
+      "baseline": {
+        "loss": 71929400,
+        "calls": 5206,
+        "slowest": 0.687,
+        "seconds": 25.9
+      },
+      "improvement_pct": 42.65
+    },
+    {
+      "seed": 2,
+      "smart": {
+        "loss": 37386862,
+        "calls": 5125,
+        "slowest": 0.594,
+        "seconds": 25.0
+      },
+      "baseline": {
+        "loss": 71666129,
+        "calls": 5205,
+        "slowest": 0.406,
+        "seconds": 26.3
+      },
+      "improvement_pct": 47.83
+    },
+    {
+      "seed": 3,
+      "smart": {
+        "loss": 40300541,
+        "calls": 5000,
+        "slowest": 0.64,
+        "seconds": 23.8
+      },
+      "baseline": {
+        "loss": 79355806,
+        "calls": 5205,
+        "slowest": 0.594,
+        "seconds": 25.6
+      },
+      "improvement_pct": 49.22
+    },
+    {
+      "seed": 4,
+      "smart": {
+        "loss": 37071730,
+        "calls": 5190,
+        "slowest": 0.484,
+        "seconds": 25.4
+      },
+      "baseline": {
+        "loss": 65829032,
+        "calls": 5337,
+        "slowest": 0.469,
+        "seconds": 26.8
+      },
+      "improvement_pct": 43.68
+    },
+    {
+      "seed": 5,
+      "smart": {
+        "loss": 32248463,
+        "calls": 5110,
+        "slowest": 0.437,
+        "seconds": 24.9
+      },
+      "baseline": {
+        "loss": 69922675,
+        "calls": 5132,
+        "slowest": 0.531,
+        "seconds": 25.9
+      },
+      "improvement_pct": 53.88
+    }
+  ],
+  "total_smart": 188261618,
+  "total_baseline": 358703042,
+  "total_improvement_pct": 47.52
+}
