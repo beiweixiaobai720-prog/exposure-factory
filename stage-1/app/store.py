@@ -415,7 +415,9 @@ class Store:
 
     # --- export / import ----------------------------------------------------------------------------
 
-    def export(self) -> dict:
+    def export(self) -> str:
+        """The full document as JSON text, serialized once; the checksum covers the exact
+        payload text so an import can verify it by re-serializing deterministically."""
         db = self.db
         payload = {
             "highest_day": self.highest_day,
@@ -459,8 +461,12 @@ class Store:
                             for r in db.execute("SELECT caller, key, path, body, status, "
                                                 "response FROM idem ORDER BY caller, key")],
         }
-        return {"format": EXPORT_FORMAT, "version": EXPORT_VERSION, "payload": payload,
-                "sha256": _checksum(payload)}
+        payload_text = v.canonical(payload)
+        checksum = hashlib.sha256(
+            (payload_text + f"|{EXPORT_FORMAT}|{EXPORT_VERSION}").encode("utf-8")).hexdigest()
+        return ('{"format":' + json.dumps(EXPORT_FORMAT) + ',"version":' +
+                str(EXPORT_VERSION) + ',"payload":' + payload_text +
+                ',"sha256":' + json.dumps(checksum) + '}')
 
     def import_document(self, document):
         payload = _validate_document(document)
@@ -521,11 +527,6 @@ class Store:
             raise
 
 
-def _checksum(payload: dict) -> str:
-    text = v.canonical(payload) + f"|{EXPORT_FORMAT}|{EXPORT_VERSION}"
-    return hashlib.sha256(text.encode("utf-8")).hexdigest()
-
-
 def _validate_document(document) -> dict:
     """Full schema validation of an import document; anything foreign is refused."""
     v.object_fields(document, {"format", "version", "payload", "sha256"}, what="document")
@@ -537,7 +538,10 @@ def _validate_document(document) -> dict:
         "highest_day", "callers", "token_history", "deployments", "releases", "advisories",
         "scans", "changes", "token_events", "exposures", "plans", "idempotency"},
         what="payload")
-    if _checksum(payload) != document["sha256"]:
+    digest = hashlib.sha256(
+        (v.canonical(payload) + f"|{EXPORT_FORMAT}|{EXPORT_VERSION}").encode("utf-8")) \
+        .hexdigest()
+    if digest != document["sha256"]:
         raise v.ValidationError("checksum mismatch")
     v.check_day(payload["highest_day"])
 

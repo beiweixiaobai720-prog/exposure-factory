@@ -1,0 +1,23 @@
+{
+  "quarters": [
+    {
+      "seed": 1,
+      "smart": {
+        "loss": 41254022,
+        "calls": 5112,
+        "slowest": 0.062,
+        "seconds": 14.6
+      },
+      "baseline": {
+        "loss": 71929400,
+        "calls": 5206,
+        "slowest": 0.078,
+        "seconds": 16.2
+      },
+      "improvement_pct": 42.65
+    }
+  ],
+  "total_smart": 41254022,
+  "total_baseline": 71929400,
+  "total_improvement_pct": 42.65
+}

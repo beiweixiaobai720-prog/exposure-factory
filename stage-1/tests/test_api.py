@@ -444,6 +444,26 @@ class ServiceTest(unittest.TestCase):
         self.assertEqual(self.api.call("POST", "/_test/import", body=tampered)[0], 422)
         self.assertEqual(self.api.get("/_test/export")[1], before)
 
+    def test_concurrent_requests(self):
+        import concurrent.futures as cf
+
+        def release(i):
+            return self.api.post("/releases",
+                                 {"package": f"p{i:03}", "version": "1.0.0", "day": 0},
+                                 FEED, f"conc-{i}")[0]
+
+        with cf.ThreadPoolExecutor(50) as pool:
+            statuses = list(pool.map(release, range(50)))
+        self.assertEqual(set(statuses), {201})
+        # 50 threads race one key: exactly one write, every answer identical
+        body = {"package": "race", "version": "2.0.0", "day": 0}
+        with cf.ThreadPoolExecutor(50) as pool:
+            answers = list(pool.map(
+                lambda _: self.api.post("/releases", body, FEED, "race-key"), range(50)))
+        self.assertEqual({status for status, _ in answers}, {201})
+        self.assertTrue(all(answer == answers[0] for answer in answers))
+        self.assertEqual(self.api.get("/summary", OPS)[1]["day"], 0)
+
     def test_restart_persistence(self):
         self.libz()
         self.plan(0, 1)

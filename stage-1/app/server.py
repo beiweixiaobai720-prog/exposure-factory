@@ -98,8 +98,11 @@ class Handler(BaseHTTPRequestHandler):
 
     def _send(self, status: int, body: dict | None):
         payload = b"" if body is None else json.dumps(body).encode("utf-8")
+        self._send_bytes(status, payload, body is not None)
+
+    def _send_bytes(self, status: int, payload: bytes, json_body: bool):
         self.send_response(status)
-        if body is not None:
+        if json_body:
             self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(payload)))
         self.end_headers()
@@ -150,88 +153,81 @@ class Handler(BaseHTTPRequestHandler):
             raise validation_error("repeated query parameter")
         return {key: values[0] for key, values in parsed.items()}
 
-    def _mutate(self, route: Route, caller: str, path: str):
+    def _mutate(self, route: Route, caller: str, path: str, raw: bytes):
+        """Run under store.lock; returns (status, body)."""
         store = self.store
-        raw = self._read_body()
         parsed = v.parse_json(raw)                     # 4. body + repeated keys
         clean = route.validator(parsed)
         key = self.headers.get("Idempotency-Key")      # 5. idempotency key header
         if key is None or not 1 <= len(key) <= 200:
             raise validation_error("Idempotency-Key must be 1 to 200 characters")
         canon = v.canonical(parsed)
-        with store.lock:
-            store.begin()
-            try:
-                record = store.idem_get(caller, key)
-                if record is not None:                 # 6. repeat, before stale_time
-                    if record[0] == path and record[1] == canon:
-                        store.commit()
-                        self._send(record[2], json.loads(record[3]))
-                        return
-                    raise ApiError(409, "idempotency_key_reuse",
-                                   "this key was used with a different request")
-                day = clean["day"]
-                if day < store.highest_day:            # 7. stale_time
-                    status, body = 409, error_body(
-                        409, "stale_time", "day is below the highest accepted day")
-                else:                                  # 8. state
-                    try:
-                        status, body = route.endpoint(clean)
-                    except ApiError as error:
-                        status, body = error.status, error.body()
-                store.idem_put(caller, key, path, canon, status, body)
-                if status in (200, 201):
-                    store._set_highest(max(store.highest_day, day))
-                store.commit()
-            except BaseException:
-                store.rollback()
-                raise
-        self._send(status, body)
+        store.begin()
+        try:
+            record = store.idem_get(caller, key)
+            if record is not None:                     # 6. repeat, before stale_time
+                if record[0] == path and record[1] == canon:
+                    store.commit()
+                    return record[2], json.loads(record[3])
+                raise ApiError(409, "idempotency_key_reuse",
+                               "this key was used with a different request")
+            day = clean["day"]
+            if day < store.highest_day:                # 7. stale_time
+                status, body = 409, error_body(
+                    409, "stale_time", "day is below the highest accepted day")
+            else:                                      # 8. state
+                try:
+                    status, body = route.endpoint(clean)
+                except ApiError as error:
+                    status, body = error.status, error.body()
+            store.idem_put(caller, key, path, canon, status, body)
+            if status in (200, 201):
+                store._set_highest(max(store.highest_day, day))
+            store.commit()
+        except BaseException:
+            store.rollback()
+            raise
+        return status, body
 
     def _handle(self, method: str):
         store = self.store
         try:
             path = urlsplit(self.path).path
             public = path == "/health" or path.startswith("/_test/")
-            caller = None
-            if not public:
-                caller = self._authenticate()          # 1. token
-            route = self.router.resolve(method, path)
-            if route is None:
-                raise not_found("path")
-            if route.allowed is not None:              # 2. caller permission
-                role = "team" if caller.startswith("team:") else caller
-                if role not in route.allowed:
-                    raise ApiError(403, "forbidden", "caller may not make this call")
-            if route.kind == "public":
-                status, body = route.endpoint()
-                self._send(status, body)
-                return
-            if route.kind == "reset":
-                raw = self._read_body()
-                with store.lock:
+            raw = self._read_body() if method == "POST" else b""
+            text = None
+            with store.lock:                           # all state access is serialized
+                caller = None
+                if not public:
+                    caller = self._authenticate()      # 1. token
+                route = self.router.resolve(method, path)
+                if route is None:
+                    raise not_found("path")
+                if route.allowed is not None:          # 2. caller permission
+                    role = "team" if caller.startswith("team:") else caller
+                    if role not in route.allowed:
+                        raise ApiError(403, "forbidden", "caller may not make this call")
+                if route.kind == "public":
+                    status, body = route.endpoint()
+                elif route.kind == "reset":
                     store.reset(v.parse_json(raw))
-                self._send(204, None)
-                return
-            if route.kind == "export":
-                with store.lock:
-                    document = store.export()
-                self._send(200, document)
-                return
-            if route.kind == "import":
-                raw = self._read_body()
-                with store.lock:
+                    status, body = 204, None
+                elif route.kind == "export":
+                    text = store.export()
+                    status, body = 200, None
+                elif route.kind == "import":
                     store.import_document(v.parse_json(raw))
-                self._send(204, None)
-                return
-            self._check_path_ids(route.ids, caller)    # 3. path ids
-            if route.kind == "read":
-                query = self._query()
-                with store.lock:
-                    status, body = route.endpoint(caller, query)
+                    status, body = 204, None
+                else:
+                    self._check_path_ids(route.ids, caller)   # 3. path ids
+                    if route.kind == "read":
+                        status, body = route.endpoint(caller, self._query())
+                    else:
+                        status, body = self._mutate(route, caller, path, raw)
+            if text is not None:
+                self._send_bytes(200, text.encode("utf-8"), True)
+            else:
                 self._send(status, body)
-                return
-            self._mutate(route, caller, path)
         except v.ValidationError as error:
             self._send(422, error_body(422, "validation_failed", str(error)))
         except ApiError as error:
