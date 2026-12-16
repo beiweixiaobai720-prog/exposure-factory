@@ -27,6 +27,7 @@ runs the exact closing-set search to exhaustion, so when slots remain, no such s
 """
 from __future__ import annotations
 
+import bisect
 import json
 import math
 import time
@@ -266,7 +267,7 @@ def _closing(dep: _DepState, key: tuple, targets: list, releases: dict,
         nodes += 1
         if nodes > node_cap:
             raise _Budget()
-        if nodes % 256 == 0 and time.monotonic() > deadline:
+        if nodes % 16 == 0 and time.monotonic() > deadline:
             raise _Budget()
         if used + cost > slots:
             return None
@@ -356,24 +357,37 @@ class _Plan:
 
 def _ranked_exposures(deployments, releases, groups, day):
     """Open exposures some released newer version would close, heaviest first; ties by
-    deployment_id then advisory_id (the section 14 list)."""
+    deployment_id then advisory_id (the section 14 list).
+
+    Coverage of a released version by an advisory depends only on (package, advisory,
+    version), never on the deployment, so the safe (uncovered) released versions are
+    computed once per (package, advisory) and the closing set of a running version is a
+    bisect slice of that sorted list — instead of re-testing every closer for every
+    deployment running the same package."""
     ranked = []
+    safe_cache: dict[tuple, list] = {}
     for (deployment_id, ecosystem, package), exposures in groups.items():
-        running = deployments[deployment_id]["running"].get((ecosystem, package))
+        pkg = (ecosystem, package)
+        running = deployments[deployment_id]["running"].get(pkg)
         if running is None:
             continue
-        closers = [t for t in releases.get((ecosystem, package), ()) if t > running]
-        if not closers:
-            continue
+        rel = releases.get(pkg, ())
+        if bisect.bisect_right(rel, running) >= len(rel):
+            continue                      # no released version newer than running
         for exposure in exposures:
             advisory = exposure["advisory"]
-            closing = [t for t in closers if not v.inside(t, advisory["ranges"])]
+            ck = (pkg, advisory["id"])
+            safe = safe_cache.get(ck)
+            if safe is None:
+                safe = [t for t in rel if not v.inside(t, advisory["ranges"])]
+                safe_cache[ck] = safe
+            closing = safe[bisect.bisect_right(safe, running):]
             if not closing:
                 continue
             weight = _current_weight(deployments[deployment_id]["criticality"],
                                      advisory, day, exposure["fix_by"])
             ranked.append((-weight, deployment_id, advisory["id"],
-                           (ecosystem, package), closing, exposure))
+                           pkg, closing, exposure))
     ranked.sort(key=lambda row: (row[0], row[1], row[2]))
     return ranked
 
@@ -382,24 +396,30 @@ def _close_singles(plan, ranked, slots, prefer_paid=False, dep_ver=None, cache=N
                    allow_full=False):
     """Take every single upgrade that fits and closes an open exposure, heaviest first,
     restarting after each addition (free joins on a paid shared slot). Never budget-
-    skipped: single closures are the common case of rule 4. With `dep_ver`/`cache`,
-    exposures whose state did not change since the last pass are not re-examined.
-    With `allow_full`, zero-cost closures are still taken once the slots are full."""
+    skipped: single closures are the common case of rule 4.
+
+    The chosen target for an entry depends only on the deployment's own state and the
+    slot price. Both are stamped cheaply — the deployment's move counter and a price
+    epoch (plain slots used, paid shared slots), which only ever grow during a plan — so
+    an unchanged entry is skipped in O(1) without rebuilding keys or re-running the
+    requirement check, even across the many restarts of a large ranked list. With
+    `allow_full`, zero-cost closures are still taken once the slots are full."""
+    use_cache = cache is not None and dep_ver is not None
     while plan.used < slots or (allow_full and plan.used == slots):
         added = False
         used = plan.used
-        paid_key = (plan.plain_used, frozenset(plan.paid))
-        for _, deployment_id, advisory_id, package, closing, _ in ranked:
+        epoch = (plan.plain_used, len(plan.paid))
+        for i, (_, deployment_id, advisory_id, package, closing, _) in enumerate(ranked):
             if (deployment_id, package) in plan.done:
                 continue
-            ck = (deployment_id, package, advisory_id)
-            if cache is not None:
-                key = (ck, dep_ver[deployment_id], paid_key)
-                if key in cache:
-                    target = cache[key]
-                    if target is None:
+            if use_cache:
+                ver = dep_ver[deployment_id]
+                ent = cache.get(i)
+                if ent is not None and ent[0] == epoch and ent[1] == ver:
+                    chosen = ent[2]
+                    if chosen is None:
                         continue
-                    plan.take(deployment_id, {package: target})
+                    plan.take(deployment_id, {package: chosen})
                     dep_ver[deployment_id] += 1
                     added = True
                     break
@@ -417,8 +437,8 @@ def _close_singles(plan, ranked, slots, prefer_paid=False, dep_ver=None, cache=N
                     continue
                 chosen = target
                 break
-            if cache is not None:
-                cache[key] = chosen
+            if use_cache:
+                cache[i] = (epoch, ver, chosen)
             if chosen is not None:
                 plan.take(deployment_id, {package: chosen})
                 if dep_ver is not None:
@@ -502,7 +522,7 @@ def _baseline(deployments, releases, release_text, groups, needs, day, slots, de
         if not added:
             break
     if exhausted and plan.used < slots:
-        _sweep_singles(plan, ranked, slots, deadline + 0.12)
+        _sweep_singles(plan, ranked, slots, deadline + 0.06)
     return plan.upgrades
 
 
@@ -686,7 +706,7 @@ def _smart(deployments, by_package, releases, release_text, groups, needs, day, 
         if not progress:
             break
     if exhausted and plan.used < slots:
-        _sweep_singles(plan, ranked, slots, deadline + 0.12)
+        _sweep_singles(plan, ranked, slots, deadline + 0.06)
 
     # --- spare slots: safe pre-emptive upgrades that open no exposure -------------------
     if plan.used < slots and not exhausted:

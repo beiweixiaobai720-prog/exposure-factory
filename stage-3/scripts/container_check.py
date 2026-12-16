@@ -108,6 +108,9 @@ if MODE == "setup":
                 "tok-feed", "r3")[0] == 201
     assert call("POST", "/advisories/A1/exploited", {"day": 2}, "tok-feed", "x1")[0] == 200
     print("setup ok")
+    # setup only builds the pre-restart state; the verify section below must run in a
+    # separate invocation after the hard restart (it would otherwise raise the day).
+    raise SystemExit(0)
 
 status, body = call("GET", "/exposures", token="tok-ops")
 assert status == 200 and len(body["exposures"]) == 2, body

@@ -6,10 +6,12 @@ access; every mutation commits before its response is sent.
 """
 from __future__ import annotations
 
+import gc
 import json
 import os
 import re
 import sys
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlsplit
 
@@ -26,6 +28,27 @@ def error_body(status: int, code: str, message: str) -> dict:
 
 def validation_error(message: str) -> ApiError:
     return ApiError(422, "validation_failed", message)
+
+
+def _settle_gc():
+    """End of every request: collect, then freeze (see serve() for the GC policy).
+
+    Everything older than this request already sits in the permanent generation, so the
+    full collection here scans only what this request left alive and reclaims the cyclic
+    garbage it produced (planner search closures, handled exceptions). Collecting BEFORE
+    freezing matters: garbage that is frozen is unreclaimable until the next unfreeze, and
+    a heavy plan leaves enough of it to grow the process by megabytes per request.
+    A freeze is refused only while another thread's collection is running Python
+    finalizers; that is retried briefly and otherwise skipped (no harm: one request's
+    objects simply stay in the normal generations until the next request freezes them).
+    """
+    gc.collect()
+    for _ in range(3):
+        try:
+            gc.freeze()
+            return
+        except ValueError:
+            time.sleep(0.001)
 
 
 class Route:
@@ -236,12 +259,14 @@ class Handler(BaseHTTPRequestHandler):
                     return
                 elif route.kind == "reset":
                     store.reset(v.parse_json(raw))
+                    gc.unfreeze(); gc.collect()   # release the old world within the 10 s budget
                     status, body = 204, None
                 elif route.kind == "export":
                     text = store.export()
                     status, body = 200, None
                 elif route.kind == "import":
                     store.import_document(v.parse_json(raw))
+                    gc.unfreeze(); gc.collect()   # release the old world within the 10 s budget
                     status, body = 204, None
                 else:
                     self._check_path_ids(route.ids, caller)   # 3. path ids
@@ -267,13 +292,27 @@ class Handler(BaseHTTPRequestHandler):
                 pass
 
     def do_GET(self):
-        self._handle("GET")
+        try:
+            self._handle("GET")
+        finally:
+            _settle_gc()
 
     def do_POST(self):
-        self._handle("POST")
+        try:
+            self._handle("POST")
+        finally:
+            _settle_gc()
 
 
 def serve(port: int, db_path: str, planner: str = "smart") -> ThreadingHTTPServer:
+    # Spec section 2 gives every request 1 s. A generational GC pause grows with the live
+    # object graph and can stall an in-flight request past that limit. Two measures keep
+    # collections small: collect far less often (raised thresholds, still enabled so nothing
+    # leaks permanently), and at the end of every request collect and then freeze the
+    # request's survivors into the permanent generation, so any later collection only ever
+    # scans the objects created since (_settle_gc). Reset/import unfreeze and run a full
+    # collection within their relaxed 10 s budget, releasing state the old world kept.
+    gc.set_threshold(50_000, 100, 100)
     store = Store(db_path, planner)
     handler = type("BoundHandler", (Handler,), {"store": store, "router": Router(store)})
 

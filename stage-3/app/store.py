@@ -174,6 +174,11 @@ class Store:
     def _set_highest(self, day: int):
         self.highest_day = day
         self._set_meta("highest_day", str(day))
+        # Every accepted mutation that can raise the highest day passes through here
+        # (releases, tokens, freezes, yanks, plans included): the live summary is "as of
+        # the highest accepted day", so its cache must never outlive a day change.
+        self._state_ver += 1
+        self._summary_cache = None
 
     def _clear_caches(self):
         self._day_cache.clear()
@@ -779,7 +784,8 @@ class Store:
                 risk += criticality * severity * (10 if exploited else 1) * (5 if late else 1)
             return {"day": as_of, "open_exposures": len(rows), "overdue": overdue,
                     "exploited_open": exploited_open, "risk": risk}
-        if self._summary_cache is not None and self._summary_cache[0] == self._state_ver:
+        cache_key = (self._state_ver, self.highest_day)
+        if self._summary_cache is not None and self._summary_cache[0] == cache_key:
             return self._summary_cache[1]
         rows = self.db.execute(
             "SELECT e.fix_by, a.severity, a.exploited_day, d.criticality "
@@ -796,7 +802,7 @@ class Store:
             risk += criticality * severity * (10 if exploited else 1) * (5 if late else 1)
         result = {"day": day, "open_exposures": len(rows), "overdue": overdue,
                   "exploited_open": exploited_open, "risk": risk}
-        self._summary_cache = (self._state_ver, result)
+        self._summary_cache = (cache_key, result)
         return result
 
     # --- plans ---------------------------------------------------------------------------------

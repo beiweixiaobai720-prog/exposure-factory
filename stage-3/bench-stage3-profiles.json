@@ -7,14 +7,14 @@
       "smart": {
         "loss": 172982769,
         "calls": 9429,
-        "slowest": 0.158,
-        "seconds": 31.0
+        "slowest": 0.096,
+        "seconds": 29.8
       },
       "baseline": {
         "loss": 224254905,
         "calls": 8858,
-        "slowest": 0.246,
-        "seconds": 34.9
+        "slowest": 0.125,
+        "seconds": 30.1
       },
       "improvement_pct": 22.86
     },
@@ -25,14 +25,14 @@
       "smart": {
         "loss": 154718045,
         "calls": 10026,
-        "slowest": 0.192,
-        "seconds": 35.9
+        "slowest": 0.068,
+        "seconds": 32.2
       },
       "baseline": {
         "loss": 190237627,
         "calls": 9672,
-        "slowest": 0.289,
-        "seconds": 39.5
+        "slowest": 0.103,
+        "seconds": 33.1
       },
       "improvement_pct": 18.67
     },
@@ -43,14 +43,14 @@
       "smart": {
         "loss": 100278465,
         "calls": 9533,
-        "slowest": 0.459,
-        "seconds": 32.2
+        "slowest": 0.049,
+        "seconds": 27.5
       },
       "baseline": {
         "loss": 151906673,
         "calls": 9165,
-        "slowest": 0.227,
-        "seconds": 34.1
+        "slowest": 0.06,
+        "seconds": 28.9
       },
       "improvement_pct": 33.99
     },
@@ -61,14 +61,14 @@
       "smart": {
         "loss": 110820366,
         "calls": 9722,
-        "slowest": 0.161,
-        "seconds": 30.7
+        "slowest": 0.054,
+        "seconds": 29.1
       },
       "baseline": {
         "loss": 168868764,
         "calls": 8825,
-        "slowest": 0.221,
-        "seconds": 33.5
+        "slowest": 0.063,
+        "seconds": 28.5
       },
       "improvement_pct": 34.37
     },
@@ -79,14 +79,14 @@
       "smart": {
         "loss": 143699760,
         "calls": 9864,
-        "slowest": 0.185,
-        "seconds": 33.0
+        "slowest": 0.078,
+        "seconds": 30.0
       },
       "baseline": {
         "loss": 183536906,
         "calls": 9094,
-        "slowest": 0.303,
-        "seconds": 39.0
+        "slowest": 0.1,
+        "seconds": 29.7
       },
       "improvement_pct": 21.71
     },
@@ -97,14 +97,14 @@
       "smart": {
         "loss": 266219222,
         "calls": 9886,
-        "slowest": 0.194,
-        "seconds": 33.2
+        "slowest": 0.096,
+        "seconds": 31.3
       },
       "baseline": {
         "loss": 321947473,
         "calls": 9078,
-        "slowest": 0.3,
-        "seconds": 39.4
+        "slowest": 0.524,
+        "seconds": 32.3
       },
       "improvement_pct": 17.31
     },
@@ -115,14 +115,14 @@
       "smart": {
         "loss": 267395670,
         "calls": 10364,
-        "slowest": 0.302,
-        "seconds": 41.7
+        "slowest": 0.125,
+        "seconds": 31.7
       },
       "baseline": {
         "loss": 316175777,
         "calls": 9891,
-        "slowest": 0.339,
-        "seconds": 51.6
+        "slowest": 0.145,
+        "seconds": 34.0
       },
       "improvement_pct": 15.43
     },
@@ -133,14 +133,14 @@
       "smart": {
         "loss": 185654791,
         "calls": 9907,
-        "slowest": 0.297,
-        "seconds": 38.7
+        "slowest": 0.08,
+        "seconds": 29.2
       },
       "baseline": {
         "loss": 249306026,
         "calls": 9407,
-        "slowest": 0.33,
-        "seconds": 40.7
+        "slowest": 0.096,
+        "seconds": 29.3
       },
       "improvement_pct": 25.53
     },
@@ -151,13 +151,13 @@
       "smart": {
         "loss": 232048637,
         "calls": 9953,
-        "slowest": 0.183,
-        "seconds": 31.6
+        "slowest": 0.072,
+        "seconds": 29.1
       },
       "baseline": {
         "loss": 282886393,
         "calls": 9044,
-        "slowest": 0.287,
+        "slowest": 0.34,
         "seconds": 34.2
       },
       "improvement_pct": 17.97
@@ -169,14 +169,14 @@
       "smart": {
         "loss": 223292992,
         "calls": 10188,
-        "slowest": 0.233,
-        "seconds": 34.6
+        "slowest": 0.336,
+        "seconds": 33.8
       },
       "baseline": {
         "loss": 258929037,
         "calls": 9335,
-        "slowest": 0.261,
-        "seconds": 35.3
+        "slowest": 0.117,
+        "seconds": 30.7
       },
       "improvement_pct": 13.76
     },
@@ -187,14 +187,14 @@
       "smart": {
         "loss": 265923245,
         "calls": 9796,
-        "slowest": 0.306,
-        "seconds": 37.4
+        "slowest": 0.388,
+        "seconds": 31.7
       },
       "baseline": {
         "loss": 315087379,
         "calls": 9193,
-        "slowest": 0.291,
-        "seconds": 39.4
+        "slowest": 0.07,
+        "seconds": 31.7
       },
       "improvement_pct": 15.6
     },
@@ -205,14 +205,14 @@
       "smart": {
         "loss": 270877691,
         "calls": 10377,
-        "slowest": 0.169,
-        "seconds": 37.6
+        "slowest": 0.074,
+        "seconds": 34.4
       },
       "baseline": {
         "loss": 301897251,
         "calls": 9923,
-        "slowest": 0.284,
-        "seconds": 40.1
+        "slowest": 0.089,
+        "seconds": 35.9
       },
       "improvement_pct": 10.27
     },
@@ -223,14 +223,14 @@
       "smart": {
         "loss": 181975617,
         "calls": 9972,
-        "slowest": 0.176,
-        "seconds": 32.6
+        "slowest": 0.103,
+        "seconds": 30.7
       },
       "baseline": {
         "loss": 229210623,
         "calls": 9565,
-        "slowest": 0.301,
-        "seconds": 40.8
+        "slowest": 0.059,
+        "seconds": 31.6
       },
       "improvement_pct": 20.61
     },
@@ -241,14 +241,14 @@
       "smart": {
         "loss": 226605894,
         "calls": 9910,
-        "slowest": 0.182,
-        "seconds": 31.5
+        "slowest": 0.06,
+        "seconds": 31.9
       },
       "baseline": {
         "loss": 277372997,
         "calls": 9134,
-        "slowest": 0.297,
-        "seconds": 37.3
+        "slowest": 0.072,
+        "seconds": 29.1
       },
       "improvement_pct": 18.3
     },
@@ -259,14 +259,14 @@
       "smart": {
         "loss": 219088222,
         "calls": 10285,
-        "slowest": 0.185,
-        "seconds": 33.2
+        "slowest": 0.088,
+        "seconds": 31.5
       },
       "baseline": {
         "loss": 252176428,
         "calls": 9502,
-        "slowest": 0.194,
-        "seconds": 34.5
+        "slowest": 0.078,
+        "seconds": 29.9
       },
       "improvement_pct": 13.12
     }

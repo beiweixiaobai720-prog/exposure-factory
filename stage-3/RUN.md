@@ -124,13 +124,19 @@ Measured with `scripts/benchmark3.py` against `world_3.py` (full world audit inc
 reads of the past):
 
 * All three profiles (`standard`, `shared`, `staggered`), seeds 1–5: smart beats the
-  baseline loss on **every** quarter, by 10.3–34.4% (total 18.9%); slowest request 0.46 s.
+  baseline loss on **every** quarter, by 10.3–34.4% (total 18.9%); slowest request 0.39 s
+  (baseline planner 0.52 s).
 * Largest spec-volume quarters (300 deployments, 100 packages, 600 advisories, 180 days),
-  all profiles, seeds 1–2: smart beats baseline on **every** quarter by 13.8–26.5%
-  (total 22.7%); slowest request 0.89 s (limit 1 s). Export ≈ 1.7 s, import ≈ 2.9 s at
+  all profiles, seeds 1–2, run twice: smart beats baseline on **every** quarter by
+  13.8–26.5% (total 22.7%); slowest request 0.55 s (baseline planner 0.54 s; limit 1 s;
+  the evidence file holds the second run). Export ≈ 1.1 s (52 MB), import ≈ 3.0 s at
   that volume (limit 10 s).
 
-Evidence: `bench-stage3-profiles.json`, `bench-stage3-largest.json`.
+Evidence: `bench-stage3-profiles.json`, `bench-stage3-largest.json`. Losses are
+  deterministic per seed; request times vary run to run. Request latency also relies on
+  the GC policy in `app/server.py`: collections stay enabled with raised thresholds, and
+  every request ends with a collect-then-freeze so later collections scan only new
+  objects — without ever freezing garbage (`tests/test_reject_fixes.py` guards both).
 
 ## Tests and benchmark
 
