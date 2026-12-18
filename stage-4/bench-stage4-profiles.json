@@ -1,0 +1,413 @@
+{
+  "quarters": [
+    {
+      "profile": "standard",
+      "seed": 1,
+      "largest": false,
+      "deployments": 200,
+      "days": 90,
+      "smart": {
+        "loss": 202810003,
+        "calls": 11991,
+        "slowest": 0.097,
+        "seconds": 35.0
+      },
+      "baseline": {
+        "loss": 264684883,
+        "calls": 13028,
+        "slowest": 0.118,
+        "seconds": 40.6
+      },
+      "improvement_pct": 23.38
+    },
+    {
+      "profile": "standard",
+      "seed": 2,
+      "largest": false,
+      "deployments": 200,
+      "days": 90,
+      "smart": {
+        "loss": 144848036,
+        "calls": 11347,
+        "slowest": 0.116,
+        "seconds": 37.2
+      },
+      "baseline": {
+        "loss": 188147019,
+        "calls": 11782,
+        "slowest": 0.121,
+        "seconds": 38.4
+      },
+      "improvement_pct": 23.01
+    },
+    {
+      "profile": "standard",
+      "seed": 3,
+      "largest": false,
+      "deployments": 200,
+      "days": 90,
+      "smart": {
+        "loss": 117914995,
+        "calls": 11512,
+        "slowest": 0.09,
+        "seconds": 33.6
+      },
+      "baseline": {
+        "loss": 180216263,
+        "calls": 12657,
+        "slowest": 0.119,
+        "seconds": 39.0
+      },
+      "improvement_pct": 34.57
+    },
+    {
+      "profile": "standard",
+      "seed": 4,
+      "largest": false,
+      "deployments": 200,
+      "days": 90,
+      "smart": {
+        "loss": 144355858,
+        "calls": 11558,
+        "slowest": 0.087,
+        "seconds": 33.8
+      },
+      "baseline": {
+        "loss": 211604621,
+        "calls": 12568,
+        "slowest": 0.136,
+        "seconds": 38.8
+      },
+      "improvement_pct": 31.78
+    },
+    {
+      "profile": "standard",
+      "seed": 5,
+      "largest": false,
+      "deployments": 200,
+      "days": 90,
+      "smart": {
+        "loss": 145873162,
+        "calls": 12555,
+        "slowest": 0.113,
+        "seconds": 36.3
+      },
+      "baseline": {
+        "loss": 196361814,
+        "calls": 12871,
+        "slowest": 0.123,
+        "seconds": 38.8
+      },
+      "improvement_pct": 25.71
+    },
+    {
+      "profile": "shared",
+      "seed": 1,
+      "largest": false,
+      "deployments": 200,
+      "days": 90,
+      "smart": {
+        "loss": 290402327,
+        "calls": 12369,
+        "slowest": 0.126,
+        "seconds": 36.5
+      },
+      "baseline": {
+        "loss": 357566545,
+        "calls": 13311,
+        "slowest": 0.127,
+        "seconds": 41.0
+      },
+      "improvement_pct": 18.78
+    },
+    {
+      "profile": "shared",
+      "seed": 2,
+      "largest": false,
+      "deployments": 200,
+      "days": 90,
+      "smart": {
+        "loss": 261024787,
+        "calls": 11715,
+        "slowest": 0.131,
+        "seconds": 36.8
+      },
+      "baseline": {
+        "loss": 321877347,
+        "calls": 12187,
+        "slowest": 0.154,
+        "seconds": 41.2
+      },
+      "improvement_pct": 18.91
+    },
+    {
+      "profile": "shared",
+      "seed": 3,
+      "largest": false,
+      "deployments": 200,
+      "days": 90,
+      "smart": {
+        "loss": 198260801,
+        "calls": 11853,
+        "slowest": 0.113,
+        "seconds": 34.8
+      },
+      "baseline": {
+        "loss": 273666227,
+        "calls": 12945,
+        "slowest": 0.134,
+        "seconds": 39.9
+      },
+      "improvement_pct": 27.55
+    },
+    {
+      "profile": "shared",
+      "seed": 4,
+      "largest": false,
+      "deployments": 200,
+      "days": 90,
+      "smart": {
+        "loss": 262124798,
+        "calls": 11885,
+        "slowest": 0.112,
+        "seconds": 35.1
+      },
+      "baseline": {
+        "loss": 314722930,
+        "calls": 12674,
+        "slowest": 0.122,
+        "seconds": 38.7
+      },
+      "improvement_pct": 16.71
+    },
+    {
+      "profile": "shared",
+      "seed": 5,
+      "largest": false,
+      "deployments": 200,
+      "days": 90,
+      "smart": {
+        "loss": 222781506,
+        "calls": 12948,
+        "slowest": 0.123,
+        "seconds": 37.8
+      },
+      "baseline": {
+        "loss": 271321042,
+        "calls": 13195,
+        "slowest": 0.15,
+        "seconds": 40.6
+      },
+      "improvement_pct": 17.89
+    },
+    {
+      "profile": "staggered",
+      "seed": 1,
+      "largest": false,
+      "deployments": 200,
+      "days": 90,
+      "smart": {
+        "loss": 285301254,
+        "calls": 12226,
+        "slowest": 0.099,
+        "seconds": 37.6
+      },
+      "baseline": {
+        "loss": 341455425,
+        "calls": 13326,
+        "slowest": 0.114,
+        "seconds": 41.3
+      },
+      "improvement_pct": 16.45
+    },
+    {
+      "profile": "staggered",
+      "seed": 2,
+      "largest": false,
+      "deployments": 200,
+      "days": 90,
+      "smart": {
+        "loss": 258859589,
+        "calls": 11598,
+        "slowest": 0.098,
+        "seconds": 37.4
+      },
+      "baseline": {
+        "loss": 299740873,
+        "calls": 12177,
+        "slowest": 0.486,
+        "seconds": 43.1
+      },
+      "improvement_pct": 13.64
+    },
+    {
+      "profile": "staggered",
+      "seed": 3,
+      "largest": false,
+      "deployments": 200,
+      "days": 90,
+      "smart": {
+        "loss": 197605704,
+        "calls": 11888,
+        "slowest": 0.091,
+        "seconds": 35.4
+      },
+      "baseline": {
+        "loss": 255930780,
+        "calls": 13006,
+        "slowest": 0.11,
+        "seconds": 39.7
+      },
+      "improvement_pct": 22.79
+    },
+    {
+      "profile": "staggered",
+      "seed": 4,
+      "largest": false,
+      "deployments": 200,
+      "days": 90,
+      "smart": {
+        "loss": 253081615,
+        "calls": 11716,
+        "slowest": 0.095,
+        "seconds": 35.1
+      },
+      "baseline": {
+        "loss": 307487876,
+        "calls": 12759,
+        "slowest": 0.114,
+        "seconds": 38.8
+      },
+      "improvement_pct": 17.69
+    },
+    {
+      "profile": "staggered",
+      "seed": 5,
+      "largest": false,
+      "deployments": 200,
+      "days": 90,
+      "smart": {
+        "loss": 220871284,
+        "calls": 12967,
+        "slowest": 0.107,
+        "seconds": 37.5
+      },
+      "baseline": {
+        "loss": 254865073,
+        "calls": 13181,
+        "slowest": 0.133,
+        "seconds": 39.4
+      },
+      "improvement_pct": 13.34
+    },
+    {
+      "profile": "interrupted",
+      "seed": 1,
+      "largest": false,
+      "deployments": 200,
+      "days": 90,
+      "smart": {
+        "loss": 308530131,
+        "calls": 12182,
+        "slowest": 0.119,
+        "seconds": 36.6
+      },
+      "baseline": {
+        "loss": 377832213,
+        "calls": 13235,
+        "slowest": 0.129,
+        "seconds": 40.7
+      },
+      "improvement_pct": 18.34
+    },
+    {
+      "profile": "interrupted",
+      "seed": 2,
+      "largest": false,
+      "deployments": 200,
+      "days": 90,
+      "smart": {
+        "loss": 275272449,
+        "calls": 11381,
+        "slowest": 0.136,
+        "seconds": 36.5
+      },
+      "baseline": {
+        "loss": 346668346,
+        "calls": 12014,
+        "slowest": 0.19,
+        "seconds": 41.3
+      },
+      "improvement_pct": 20.59
+    },
+    {
+      "profile": "interrupted",
+      "seed": 3,
+      "largest": false,
+      "deployments": 200,
+      "days": 90,
+      "smart": {
+        "loss": 220847263,
+        "calls": 11748,
+        "slowest": 0.11,
+        "seconds": 35.1
+      },
+      "baseline": {
+        "loss": 296799038,
+        "calls": 12881,
+        "slowest": 0.152,
+        "seconds": 41.0
+      },
+      "improvement_pct": 25.59
+    },
+    {
+      "profile": "interrupted",
+      "seed": 4,
+      "largest": false,
+      "deployments": 200,
+      "days": 90,
+      "smart": {
+        "loss": 277753242,
+        "calls": 11774,
+        "slowest": 0.104,
+        "seconds": 35.4
+      },
+      "baseline": {
+        "loss": 342097901,
+        "calls": 12660,
+        "slowest": 0.124,
+        "seconds": 39.1
+      },
+      "improvement_pct": 18.81
+    },
+    {
+      "profile": "interrupted",
+      "seed": 5,
+      "largest": false,
+      "deployments": 200,
+      "days": 90,
+      "smart": {
+        "loss": 232955134,
+        "calls": 12830,
+        "slowest": 0.156,
+        "seconds": 37.4
+      },
+      "baseline": {
+        "loss": 283691220,
+        "calls": 13191,
+        "slowest": 0.146,
+        "seconds": 40.3
+      },
+      "improvement_pct": 17.88
+    }
+  ],
+  "total_smart": 4521473938,
+  "total_baseline": 5686737436,
+  "total_improvement_pct": 20.49,
+  "every_quarter_improved": true,
+  "improvement_min_pct": 13.34,
+  "improvement_max_pct": 34.57,
+  "slowest_request_seconds": 0.486,
+  "transfers": [],
+  "audit": "world_4.audit green after every quarter"
+}

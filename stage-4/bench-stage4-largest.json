@@ -1,0 +1,202 @@
+{
+  "quarters": [
+    {
+      "profile": "standard",
+      "seed": 1,
+      "largest": true,
+      "deployments": 300,
+      "days": 180,
+      "smart": {
+        "loss": 942278095,
+        "calls": 29678,
+        "slowest": 0.215,
+        "seconds": 106.3
+      },
+      "baseline": {
+        "loss": 1222794378,
+        "calls": 33137,
+        "slowest": 0.233,
+        "seconds": 130.0
+      },
+      "improvement_pct": 22.94
+    },
+    {
+      "profile": "standard",
+      "seed": 2,
+      "largest": true,
+      "deployments": 300,
+      "days": 180,
+      "smart": {
+        "loss": 1168025190,
+        "calls": 29230,
+        "slowest": 0.211,
+        "seconds": 119.3
+      },
+      "baseline": {
+        "loss": 1396185864,
+        "calls": 31480,
+        "slowest": 0.281,
+        "seconds": 132.8
+      },
+      "improvement_pct": 16.34
+    },
+    {
+      "profile": "shared",
+      "seed": 1,
+      "largest": true,
+      "deployments": 300,
+      "days": 180,
+      "smart": {
+        "loss": 1000461159,
+        "calls": 31807,
+        "slowest": 0.2,
+        "seconds": 119.2
+      },
+      "baseline": {
+        "loss": 1272227790,
+        "calls": 35524,
+        "slowest": 0.222,
+        "seconds": 133.5
+      },
+      "improvement_pct": 21.36
+    },
+    {
+      "profile": "shared",
+      "seed": 2,
+      "largest": true,
+      "deployments": 300,
+      "days": 180,
+      "smart": {
+        "loss": 1301268096,
+        "calls": 30691,
+        "slowest": 0.25,
+        "seconds": 122.0
+      },
+      "baseline": {
+        "loss": 1660634815,
+        "calls": 33239,
+        "slowest": 0.267,
+        "seconds": 138.6
+      },
+      "improvement_pct": 21.64
+    },
+    {
+      "profile": "staggered",
+      "seed": 1,
+      "largest": true,
+      "deployments": 300,
+      "days": 180,
+      "smart": {
+        "loss": 982221846,
+        "calls": 31521,
+        "slowest": 0.194,
+        "seconds": 118.5
+      },
+      "baseline": {
+        "loss": 1236922706,
+        "calls": 35696,
+        "slowest": 0.225,
+        "seconds": 133.9
+      },
+      "improvement_pct": 20.59
+    },
+    {
+      "profile": "staggered",
+      "seed": 2,
+      "largest": true,
+      "deployments": 300,
+      "days": 180,
+      "smart": {
+        "loss": 1293521268,
+        "calls": 30645,
+        "slowest": 0.216,
+        "seconds": 122.5
+      },
+      "baseline": {
+        "loss": 1608191952,
+        "calls": 33386,
+        "slowest": 0.239,
+        "seconds": 139.1
+      },
+      "improvement_pct": 19.57
+    },
+    {
+      "profile": "interrupted",
+      "seed": 1,
+      "largest": true,
+      "deployments": 300,
+      "days": 180,
+      "smart": {
+        "loss": 1041193149,
+        "calls": 31509,
+        "slowest": 0.208,
+        "seconds": 119.5
+      },
+      "baseline": {
+        "loss": 1347590878,
+        "calls": 35569,
+        "slowest": 0.225,
+        "seconds": 134.6
+      },
+      "improvement_pct": 22.74
+    },
+    {
+      "profile": "interrupted",
+      "seed": 2,
+      "largest": true,
+      "deployments": 300,
+      "days": 180,
+      "smart": {
+        "loss": 1347828967,
+        "calls": 30352,
+        "slowest": 0.297,
+        "seconds": 121.6
+      },
+      "baseline": {
+        "loss": 1702101897,
+        "calls": 33243,
+        "slowest": 0.288,
+        "seconds": 138.6
+      },
+      "improvement_pct": 20.81
+    }
+  ],
+  "total_smart": 9076797770,
+  "total_baseline": 11446650280,
+  "total_improvement_pct": 20.7,
+  "every_quarter_improved": true,
+  "improvement_min_pct": 16.34,
+  "improvement_max_pct": 22.94,
+  "slowest_request_seconds": 0.297,
+  "transfers": [
+    {
+      "profile": "standard",
+      "seed": 1,
+      "export_seconds": 0.53,
+      "import_seconds": 2.17,
+      "document_mb": 41.5
+    },
+    {
+      "profile": "shared",
+      "seed": 1,
+      "export_seconds": 0.65,
+      "import_seconds": 3.0,
+      "document_mb": 51.2
+    },
+    {
+      "profile": "staggered",
+      "seed": 1,
+      "export_seconds": 0.6,
+      "import_seconds": 2.96,
+      "document_mb": 50.0
+    },
+    {
+      "profile": "interrupted",
+      "seed": 1,
+      "export_seconds": 0.57,
+      "import_seconds": 2.93,
+      "document_mb": 47.8
+    }
+  ],
+  "audit": "world_4.audit green after every quarter"
+}
